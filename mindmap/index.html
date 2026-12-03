@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YogaBirth Work Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE  a calm working tool for two founders; quiet chrome so the map does the talking
+   IDEA   the studio whiteboard: dotted paper that never ends, branches drawn in marker colours
+   PICTURE the live map itself, full bleed and fitted to the screen on open
+   COLOUR  white dotted paper (graphite at night), near-black ink, eight marker colours, four status colours
+   TYPE    Figtree 800 for the centre and branches, Figtree 400 to 600 for topics and chrome
+   LAYOUT  map fills the screen; title top-left, search and menu top-right, legend, tools and zoom along the bottom, details panel right; phone: two bottom rows, details as a sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141619);--dot:light-dark(#d3d8de,#2e3238);--ink:light-dark(#15181c,#eceef1);--mute:light-dark(#57616c,#a2abb5);--card:light-dark(#ffffff,#1f2226);--line:light-dark(#e0e3e7,#353940);--hov:light-dark(#eff1f3,#2a2e33);--acc:#2463d6;--warn:light-dark(#b4410b,#ff9b6a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+#vp{position:fixed;inset:0;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(circle,var(--dot) 1.15px,transparent 1.4px);background-size:24px 24px;touch-action:none;cursor:grab;outline:none}
+#vp.panning{cursor:grabbing}
+#vp:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#edges path{fill:none;stroke-linecap:round}
+.node{position:absolute;left:0;top:0;width:max-content;max-width:250px;padding:7px 12px 8px;border-radius:10px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--c) 42%,var(--line));cursor:pointer;user-select:none;-webkit-user-select:none}
+.tx{white-space:pre-wrap;overflow-wrap:anywhere;outline:none}
+.ni{display:inline-block;margin-left:6px;vertical-align:-2px;color:var(--mute)}
+.ni svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.d0 .ni{color:inherit;opacity:.6}
+.d0{max-width:300px;padding:16px 26px;border:0;border-radius:18px;background:var(--ink);color:var(--bg);text-align:center}
+.d0 .tx{font-weight:800;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.d0 .chip{background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg)}
+.d1{max-width:270px;padding:10px 15px;border:2px solid var(--c);border-radius:13px;background:color-mix(in srgb,var(--c) 13%,var(--card))}
+.d1 .tx{font-weight:700;font-size:17px;line-height:1.25}
+.d1 .chip{background:color-mix(in srgb,var(--card) 72%,transparent)}
+.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--c)}
+.d0.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--acc)}
+.editing{cursor:text}
+.editing .tx{display:inline-block;min-width:2ch;user-select:text;-webkit-user-select:text}
+.meta{display:flex;flex-wrap:wrap;gap:4px 5px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:1px 8px;border-radius:99px;background:var(--hov);color:var(--mute);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.own{display:block}
+.st{color:var(--ink)}
+.st::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--s)}
+.chip.late{color:var(--warn)}
+.tog{position:absolute;top:50%;right:-14px;display:none;place-items:center;width:26px;height:26px;margin-top:-13px;padding:0;border:2px solid var(--c);border-radius:50%;background:var(--card);color:var(--ink);font:700 13px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.L .tog{right:auto;left:-14px}
+.col .tog,.node:hover .tog,.sel .tog{display:grid}
+.leaf .tog{display:none!important}
+.hit{box-shadow:0 0 0 4px color-mix(in srgb,#ffc21a 80%,transparent)}
+.hit.cur{box-shadow:0 0 0 3px var(--bg),0 0 0 7px #ffb000}
+.dim{opacity:.28}
+.lift{z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.22);opacity:.92}
+.ghost{opacity:.3}
+.drop-child{box-shadow:0 0 0 3px var(--bg),0 0 0 6.5px var(--acc)}
+.drop-before::before,.drop-after::after{content:"";position:absolute;left:-4px;right:-4px;height:4px;border-radius:2px;background:var(--acc)}
+.drop-before::before{top:-10px}
+.drop-after::after{bottom:-10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(15,20,25,.06),0 6px 20px rgba(15,20,25,.08)}
+#hd{position:fixed;top:12px;left:12px;right:12px;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#hd>*{pointer-events:auto}
+.tcard{flex:0 1 380px;padding:8px 14px 9px}
+#title{display:block;width:100%;padding:0;border:0;background:transparent;font-weight:800;font-size:21px;letter-spacing:-.015em;outline:none;text-overflow:ellipsis}
+#title:focus-visible{box-shadow:0 2px 0 var(--acc)}
+.sub{display:flex;gap:12px;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden}
+#count{flex:none}
+#save{overflow:hidden;text-overflow:ellipsis}
+.save.warn{color:var(--warn)}
+.tools{flex:none;display:flex;align-items:center;gap:2px;padding:4px}
+.srch{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border-radius:8px;background:var(--hov);color:var(--mute);cursor:text}
+.srch input{width:150px;padding:0;border:0;background:transparent;font-size:16px;color:var(--ink);outline:none}
+.srch:focus-within{box-shadow:0 0 0 2px var(--acc)}
+#qn{font-size:13px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.btn:hover{background:var(--hov)}
+.btn:focus-visible,#legend button:focus-visible,.seg button:focus-visible,.sw button:focus-visible,#menu button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn:disabled{opacity:.35;cursor:default;background:transparent}
+.btn[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.ic{padding:0}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#menu{position:fixed;top:64px;right:12px;z-index:6;display:grid;min-width:240px;padding:6px}
+#menu button{height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;font-size:15px;text-align:left;cursor:pointer}
+#menu button:hover{background:var(--hov)}
+#menu hr{width:100%;margin:4px 0;border:0;border-top:1px solid var(--line)}
+#foot{position:fixed;left:12px;right:12px;bottom:12px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"leg bar zoom";align-items:end;gap:8px;pointer-events:none}
+#foot>*{pointer-events:auto}
+#legend{grid-area:leg;justify-self:start;display:flex;gap:2px;padding:4px}
+#legend button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:13px;white-space:nowrap;cursor:pointer}
+#legend button:hover{background:var(--hov)}
+#legend button[aria-pressed=true]{background:var(--hov);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#legend i{width:9px;height:9px;border-radius:50%;background:var(--s)}
+#legend b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+#bar{grid-area:bar;display:flex;align-items:center;gap:2px;padding:4px}
+.sep{width:1px;height:24px;margin:0 4px;background:var(--line)}
+#zoom{grid-area:zoom;justify-self:end;display:flex;gap:2px;padding:4px}
+#z-pct{min-width:60px;font-variant-numeric:tabular-nums}
+#insp{position:fixed;top:76px;right:12px;bottom:72px;z-index:4;display:none;flex-direction:column;gap:6px;width:330px;padding:14px 16px 16px;overflow:auto}
+body.panel #insp{display:flex}
+.ih{display:flex;align-items:center;justify-content:space-between}
+.ih strong{font-size:17px}
+#insp label,.lab{margin-top:8px;color:var(--mute);font-size:13px;font-weight:600}
+#insp input,#insp textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:16px;line-height:1.4;resize:vertical}
+#insp input:focus,#insp textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+#f-text{font-weight:600}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2>div{display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:14px;cursor:pointer}
+.seg button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--s,transparent);box-shadow:inset 0 0 0 1.5px var(--s,var(--mute))}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--hov);font-weight:700}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:32px;height:32px;border:0;border-radius:50%;background:var(--c);cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts .btn{border:1px solid var(--line)}
+#f-info{margin:4px 0 0;color:var(--mute);font-size:13px}
+.hint{margin:auto 0 0;padding-top:14px;color:var(--mute);font-size:13px}
+#banner{position:fixed;top:84px;left:50%;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;font-size:14px;transform:translateX(-50%)}
+#toast{position:fixed;left:50%;bottom:84px;z-index:7;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;transform:translateX(-50%)}
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,15,.38)}
+dialog h2{margin:0 0 10px;font-size:22px;letter-spacing:-.01em}
+dialog p{margin:0 0 10px}
+.keys{width:100%;border-collapse:collapse;font-size:14px}
+.keys td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top}
+.keys td:first-child{width:44%;padding-right:12px}
+kbd{display:inline-block;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--bg);font:600 13px/1.5 Figtree,system-ui,sans-serif;white-space:nowrap}
+.dacts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#copy-t{width:100%;height:240px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+@media (max-width:1499px){#bar .lbl{display:none}}
+@media (max-width:1199px){#legend .lbl{display:none}}
+@media (max-width:900px){#foot{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"leg zoom" "bar bar"}#bar{justify-self:center}#insp{bottom:124px}#toast{bottom:136px}}
+@media (max-width:760px){#insp{top:auto;left:0;right:0;bottom:0;z-index:6;width:auto;max-height:62%;border-radius:16px 16px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+@media (max-width:600px){#hd{top:8px;left:8px;right:8px}#foot{left:8px;right:8px;bottom:8px}.tcard{flex:1 1 auto;padding:6px 12px 7px}#title{font-size:17px}.srch{padding:0 10px;gap:0}.srch input{width:0;transition:width .2s}.srch:focus-within input{width:110px;margin-left:6px}#qn:empty{display:none}#b-help{display:none}#bar{justify-self:stretch;justify-content:space-between}.sep{display:none}#bar .btn{min-width:38px;padding:0 6px}#legend button{padding:0 7px}}
+@media (max-width:420px){#z-pct{display:none}}
+@media (pointer:coarse){.btn{height:44px;min-width:44px}.tog{display:grid}}
+</style>
+</head>
+<body>
+<template id="shell"><div id="vp" tabindex="0" aria-label="Mind map canvas"><div id="world"><svg id="edges" aria-hidden="true"></svg></div></div>
+<header id="hd">
+<div class="card tcard"><input id="title" aria-label="Map title" autocomplete="off" spellcheck="false"><div class="sub"><span id="count"></span><span id="save" class="save"></span></div></div>
+<div class="card tools">
+<label class="srch" for="q"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search topics, owners and notes"><span id="qn"></span></label>
+<button type="button" class="btn ic" id="b-help" aria-label="Keyboard shortcuts" title="Shortcuts (?)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.4a2.5 2.5 0 1 1 3.9 2.1c-.9.6-1.5 1.1-1.5 2.3M12 17.2v.1"></path></svg></button>
+<button type="button" class="btn ic" id="b-menu" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"></path></svg></button>
+</div>
+</header>
+<div id="menu" class="card" role="menu" hidden>
+<button type="button" role="menuitem" data-m="expand">Expand everything</button>
+<button type="button" role="menuitem" data-m="collapse">Collapse to main branches</button>
+<button type="button" role="menuitem" data-m="layout" id="m-layout">Grow to the right only</button>
+<hr>
+<button type="button" role="menuitem" data-m="outline">Copy as outline</button>
+<button type="button" role="menuitem" data-m="copyjson">Copy map data (JSON)</button>
+<button type="button" role="menuitem" data-m="exp">Download map data</button>
+<button type="button" role="menuitem" data-m="imp">Import map data…</button>
+<hr>
+<button type="button" role="menuitem" data-m="blank">Start a blank map…</button>
+</div>
+<div id="banner" class="card" role="status" hidden><span id="banner-t"></span><button type="button" class="btn pri" id="b-restore">Restore</button><button type="button" class="btn" id="b-discard">Discard</button></div>
+<footer id="foot">
+<div id="legend" class="card" role="group" aria-label="Highlight topics by status">
+<button type="button" data-f="todo" title="Not started" aria-pressed="false"><i style="--s:#8a939c"></i><span class="lbl">Not started</span><b>0</b></button>
+<button type="button" data-f="doing" title="In progress" aria-pressed="false"><i style="--s:#2f7de1"></i><span class="lbl">In progress</span><b>0</b></button>
+<button type="button" data-f="risk" title="At risk" aria-pressed="false"><i style="--s:#d92d20"></i><span class="lbl">At risk</span><b>0</b></button>
+<button type="button" data-f="done" title="Done" aria-pressed="false"><i style="--s:#1f9d57"></i><span class="lbl">Done</span><b>0</b></button>
+</div>
+<div id="bar" class="card" role="toolbar" aria-label="Topic actions">
+<button type="button" class="btn" id="b-child" aria-label="Add sub-topic" title="Add sub-topic (Tab)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="8" height="8" rx="2"></rect><path d="M10.5 12h4M18.5 8.5v7M15 12h7"></path></svg><span class="lbl">Sub-topic</span></button>
+<button type="button" class="btn" id="b-sib" aria-label="Add sibling topic" title="Add sibling (Enter)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="11" height="7" rx="2"></rect><path d="M10.5 9.5v4M10.5 15.5v6M7 18.5h7"></path></svg><span class="lbl">Sibling</span></button>
+<button type="button" class="btn" id="b-edit" aria-label="Rename topic" title="Rename (Space or double-click)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg><span class="lbl">Rename</span></button>
+<button type="button" class="btn ic" id="b-tog" aria-label="Collapse or expand" title="Collapse or expand (C)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></button>
+<button type="button" class="btn ic" id="b-del" aria-label="Delete topic" title="Delete (Delete key)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+<span class="sep"></span>
+<button type="button" class="btn ic" id="b-undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
+<button type="button" class="btn ic" id="b-redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>
+<span class="sep"></span>
+<button type="button" class="btn" id="b-panel" aria-label="Details panel" title="Details panel" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M14.5 4v16M17 8.5h1.5M17 12h1.5"></path></svg><span class="lbl">Details</span></button>
+</div>
+<div id="zoom" class="card">
+<button type="button" class="btn ic" id="z-out" aria-label="Zoom out" title="Zoom out (-)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<button type="button" class="btn" id="z-pct" title="Reset zoom to 100%">100%</button>
+<button type="button" class="btn ic" id="z-in" aria-label="Zoom in" title="Zoom in (+)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button type="button" class="btn ic" id="z-fit" aria-label="Fit map to screen" title="Fit to screen (F)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M16 4h4v4M20 15v5h-4M8 20H4v-4"></path></svg></button>
+</div>
+</footer>
+<aside id="insp" class="card" aria-label="Topic details">
+<div class="ih"><strong>Topic details</strong><button type="button" class="btn ic" id="x-insp" aria-label="Close details"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<label for="f-text">Topic</label><textarea id="f-text" rows="2"></textarea>
+<span class="lab" id="f-st-l">Status</span>
+<div class="seg" id="f-st" role="group" aria-labelledby="f-st-l"><button type="button" data-s="">None</button><button type="button" data-s="todo" style="--s:#8a939c">Not started</button><button type="button" data-s="doing" style="--s:#2f7de1">In progress</button><button type="button" data-s="risk" style="--s:#d92d20">At risk</button><button type="button" data-s="done" style="--s:#1f9d57">Done</button></div>
+<div class="row2"><div><label for="f-owner">Owner</label><input id="f-owner" list="owners" autocomplete="off"></div><div><label for="f-due">Due</label><input id="f-due" type="date"></div></div>
+<label for="f-note">Notes</label><textarea id="f-note" rows="6"></textarea>
+<div id="f-colw"><span class="lab">Branch colour</span><div class="sw" id="f-col"></div></div>
+<p id="f-info"></p>
+<div class="acts"><button type="button" class="btn" id="f-child">Add sub-topic</button><button type="button" class="btn" id="f-del">Delete topic</button></div>
+<p class="hint">Tab adds a sub-topic and Enter a sibling. Drag a topic onto another to nest it, or onto its top or bottom edge to reorder.</p>
+</aside>
+<datalist id="owners"><option value="Jason"></option><option value="Kate"></option><option value="Jason + Kate"></option><option value="Claude"></option><option value="COO"></option><option value="content-producer"></option><option value="kate-voice-copywriter"></option><option value="growth-marketer"></option><option value="partnerships-outreach-lead"></option><option value="product-architect"></option><option value="app-product-lead"></option><option value="teacher-training-lead"></option><option value="shop-commerce-manager"></option><option value="client-care-concierge"></option><option value="systems-engineer"></option><option value="finance-analyst"></option><option value="compliance-safety-reviewer"></option></datalist>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
+<dialog id="help" aria-labelledby="help-h"><h2 id="help-h">Shortcuts</h2>
+<table class="keys"><tbody>
+<tr><td><kbd>Tab</kbd></td><td>Add a sub-topic</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Add a sibling topic</td></tr>
+<tr><td><kbd>Space</kbd>, <kbd>F2</kbd> or double-click</td><td>Rename. <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a line, <kbd>Esc</kbd> cancels</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Delete the topic and its sub-topics</td></tr>
+<tr><td><kbd>C</kbd> or the round badge</td><td>Collapse or expand</td></tr>
+<tr><td>Arrow keys</td><td>Move between topics</td></tr>
+<tr><td>Drag a topic</td><td>Drop on a topic to nest it, on its top or bottom edge to reorder. Drop a main branch on empty paper to move it to that side</td></tr>
+<tr><td>Drag the paper or the centre</td><td>Pan</td></tr>
+<tr><td>Scroll</td><td>Pan. <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + scroll, or pinch, to zoom</td></tr>
+<tr><td><kbd>F</kbd>, <kbd>+</kbd>, <kbd>-</kbd></td><td>Fit to screen, zoom in, zoom out</td></tr>
+<tr><td><kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Search; <kbd>Enter</kbd> jumps to the next match</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Undo, redo</td></tr>
+</tbody></table>
+<p style="margin-top:12px;color:var(--mute);font-size:14px">Changes save to this page a few seconds after you stop editing. Ask Claude to read or update the map at any time.</p>
+<div class="dacts"><button type="button" class="btn pri" id="help-x">Close</button></div></dialog>
+<dialog id="ask" aria-labelledby="ask-t"><p id="ask-t"></p><div class="dacts"><button type="button" class="btn" id="ask-no">Cancel</button><button type="button" class="btn pri" id="ask-ok">Continue</button></div></dialog>
+<dialog id="copy" aria-labelledby="copy-h"><h2 id="copy-h">Copy this text</h2><p>Your browser blocked automatic copying here. Select the text and copy it.</p><textarea id="copy-t" readonly aria-label="Text to copy"></textarea><div class="dacts"><button type="button" class="btn pri" id="copy-x">Close</button></div></dialog></template>
+<script type="application/json" id="map-data">
+{
+ "v": 1,
+ "id": "yogabirth-work-map",
+ "title": "YogaBirth work map",
+ "layout": "balanced",
+ "savedAt": 1796274542818,
+ "root": {
+  "id": "s1",
+  "text": "YogaBirth",
+  "note": "North star: $20,000 a month take-home by December 2027, with Kate at 4 hours a week or less outside teaching. Source: COO goals set 18 Oct 2026.",
+  "children": [
+   {
+    "id": "s2",
+    "text": "North star and guardrails",
+    "side": "R",
+    "color": "#e2553f",
+    "collapsed": true,
+    "children": [
+     {
+      "id": "s3",
+      "text": "$20k/month take-home by Dec 2027",
+      "note": "Measured as the Oct–Dec 2027 monthly average, about $36k a month gross. PYTT counts as one-twelfth of the year's contribution in each month so a cohort month doesn't flatter the number.",
+      "children": []
+     },
+     {
+      "id": "s4",
+      "text": "Kate ≤ 4 h/week outside teaching",
+      "owner": "Kate",
+      "note": "Confirmed constraint. Plan around it; never squeeze it.",
+      "children": []
+     },
+     {
+      "id": "s5",
+      "text": "Kate-independent share of gross",
+      "note": "At least 20% by Dec 2026, 40% by Jun 2027 and 60% by Dec 2027. The only way to $20k without burning Kate out.",
+      "children": []
+     },
+     {
+      "id": "s6",
+      "text": "0 public assets without Kate's approval",
+      "note": "Hard rule. Everything reaches Kate through the weekly approval batch.",
+      "children": []
+     },
+     {
+      "id": "s7",
+      "text": "0 compliance incidents",
+      "note": "Medical claims, spam complaints, domain leakage. One incident with pregnant women costs more than a quarter's growth.",
+      "children": []
+     },
+     {
+      "id": "s8",
+      "text": "Month close by the 5th business day",
+      "owner": "finance-analyst",
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": "s9",
+    "text": "Our sessions",
+    "side": "L",
+    "color": "#12898f",
+    "children": [
+     {
+      "id": "s10",
+      "text": "Built this work map",
+      "status": "done",
+      "owner": "Claude",
+      "due": "2026-12-03",
+      "note": "A mind map of the plan for visual reference while we work. Edits save to this page a few seconds after you stop; ask Claude to read or update it any time.",
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": "s11",
+    "text": "2026 goals: last ten weeks",
+    "side": "R",
+    "color": "#2463d6",
+    "note": "Theme: switch on what's already built, measure it, and set up 2027. Judge Q4 on G26-1 to G26-8 and November revenue, not on December.",
+    "children": [
+     {
+      "id": "s12",
+      "text": "G26-1 Baseline and scorecard",
+      "owner": "finance-analyst",
+      "due": "2026-11-30",
+      "note": "Jul–Oct 2026 actuals in the Revenue Tracker (due 31 Oct); 2027 calendar-year tracker created (due 30 Nov); weekly scorecard running.",
+      "children": []
+     },
+     {
+      "id": "s13",
+      "text": "G26-2 Funnel switched on",
+      "owner": "product-architect, growth-marketer, systems-engineer",
+      "due": "2026-11-30",
+      "note": "Catalogue drift fixed by 15 Nov (Partner's Guide price, bundle status, intro course price). Podia nurture campaign 153308 activated by 30 Nov after its three gates clear. GA4 Measurement ID and Meta Pixel ID logged.",
+      "children": []
+     },
+     {
+      "id": "s14",
+      "text": "G26-3 Proof engine",
+      "owner": "client-care-concierge, compliance-safety-reviewer",
+      "due": "2026-12-31",
+      "note": "10 consented testimonials (at least 3 from birth partners); Google Business Profile verified; 10 Google reviews.",
+      "children": []
+     },
+     {
+      "id": "s15",
+      "text": "G26-4 Content engine",
+      "owner": "content-producer, kate-voice-copywriter",
+      "due": "2026-12-15",
+      "note": "One platform posting daily from 1 Nov (1-1-6 approach). Kate's 2-hour knowledge recording turned into knowledge-base files by 30 Nov. YouTube launch slate of 12 filmed and approved by 15 Dec.",
+      "children": []
+     },
+     {
+      "id": "s16",
+      "text": "G26-5 PYTT 2027 open",
+      "owner": "teacher-training-lead, partnerships-outreach-lead",
+      "due": "2026-12-15",
+      "note": "Bali Aug 2027 dates, venue and USD price confirmed and enrolment open by 15 Dec. Fremantle PYTT venue booked and dates set. 4 deposits across both by 31 Dec.",
+      "children": []
+     },
+     {
+      "id": "s17",
+      "text": "G26-6 App scoped",
+      "owner": "app-product-lead, finance-analyst",
+      "due": "2026-12-15",
+      "note": "Kate's and Jason's discovery answers reconciled; v1 scope, build route, budget and success metric signed off by both.",
+      "children": []
+     },
+     {
+      "id": "s18",
+      "text": "G26-7 Platforms decided",
+      "owner": "systems-engineer",
+      "due": "2026-11-30",
+      "note": "Decisions on SalesFunnels.io vs GoHighLevel vs the current stack, Punchpass retirement and the canonical email identity; kate@yodanchi.com removed from the website.",
+      "children": []
+     },
+     {
+      "id": "s19",
+      "text": "G26-8 Referral network",
+      "owner": "partnerships-outreach-lead",
+      "due": "2026-12-31",
+      "note": "5 Perth birth workers (midwives, doulas, women's health physios) in a referral arrangement.",
+      "children": []
+     },
+     {
+      "id": "s20",
+      "text": "G26-9 November revenue ≥ $6,250 gross",
+      "owner": "all agents",
+      "due": "2026-11-30",
+      "note": "The existing tracker target. December is seasonally slow for classes.",
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": "s21",
+    "text": "2027 pillars",
+    "side": "L",
+    "color": "#1f9d57",
+    "note": "Theme: build the assets that earn without Kate in the room, while the local studio and PYTT fund the year.",
+    "children": [
+     {
+      "id": "s22",
+      "text": "P1 Online academy",
+      "owner": "product-architect, growth-marketer, content-producer",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s23",
+        "text": "The Complete Practice at 28 sales/month",
+        "children": []
+       },
+       {
+        "id": "s24",
+        "text": "Free-course sign-ups at 400/month",
+        "children": []
+       },
+       {
+        "id": "s25",
+        "text": "Nurture conversion improving each quarter",
+        "children": []
+       },
+       {
+        "id": "s26",
+        "text": "One new filmed micro-course per quarter",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s27",
+      "text": "P2 App",
+      "owner": "app-product-lead, systems-engineer",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s28",
+        "text": "Web-app beta to current students",
+        "due": "2027-03-31",
+        "children": []
+       },
+       {
+        "id": "s29",
+        "text": "Public launch by Mother's Day",
+        "due": "2027-05-09",
+        "children": []
+       },
+       {
+        "id": "s30",
+        "text": "270 paying members by December",
+        "children": []
+       },
+       {
+        "id": "s31",
+        "text": "Native iOS/Android decision at the Q3 review",
+        "note": "Based on web retention.",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s32",
+      "text": "P3 Teacher education",
+      "owner": "teacher-training-lead, compliance-safety-reviewer",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s33",
+        "text": "Fremantle PYTT cohorts in Q2 and Q4 (12 each)",
+        "children": []
+       },
+       {
+        "id": "s34",
+        "text": "Bali PYTT August 2027 (16)",
+        "children": []
+       },
+       {
+        "id": "s35",
+        "text": "Licensing pilot in Q2 (10), 40 licensed by December",
+        "children": []
+       },
+       {
+        "id": "s36",
+        "text": "Trademark position confirmed before \"certified\" is used",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s37",
+      "text": "P4 Local studio",
+      "owner": "teacher-training-lead, client-care-concierge",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s38",
+        "text": "4 classes a week, 170 attendances/month",
+        "children": []
+       },
+       {
+        "id": "s39",
+        "text": "10 Active Birthing couples/month",
+        "children": []
+       },
+       {
+        "id": "s40",
+        "text": "One class a week taught by a PYTT graduate by Q3",
+        "note": "So Kate's teaching load doesn't grow.",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s41",
+      "text": "P5 Shop",
+      "owner": "shop-commerce-manager, compliance-safety-reviewer",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s42",
+        "text": "Soft launch in Q1 with 5 hero products",
+        "children": []
+       },
+       {
+        "id": "s43",
+        "text": "$3,500 gross/month by December",
+        "children": []
+       },
+       {
+        "id": "s44",
+        "text": "No health claims on any product, crystals included",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s45",
+      "text": "P6 Audience and proof",
+      "owner": "content-producer, growth-marketer, client-care-concierge",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s46",
+        "text": "YouTube on the four-pillar cadence the filming budget allows",
+        "children": []
+       },
+       {
+        "id": "s47",
+        "text": "Daily short-form across channels from one post",
+        "children": []
+       },
+       {
+        "id": "s48",
+        "text": "50 consented testimonials and 50 Google reviews",
+        "children": []
+       },
+       {
+        "id": "s49",
+        "text": "Email list of 3,000",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s50",
+      "text": "P7 Systems and finance",
+      "owner": "systems-engineer, finance-analyst",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s51",
+        "text": "One lifecycle CRM for the whole ladder by end of Q1",
+        "note": "Free course to Mums & Bubs to baby's first birthday.",
+        "children": []
+       },
+       {
+        "id": "s52",
+        "text": "Monthly list export",
+        "children": []
+       },
+       {
+        "id": "s53",
+        "text": "GST registration before the $75k turnover threshold",
+        "children": []
+       },
+       {
+        "id": "s54",
+        "text": "Month close by the 5th business day",
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "s55",
+    "text": "Quarterly milestones",
+    "side": "R",
+    "color": "#d99a00",
+    "collapsed": true,
+    "note": "Take-home run-rates are planning estimates until the finance analyst replaces them with actuals at each month close.",
+    "children": [
+     {
+      "id": "s56",
+      "text": "Q4 2026: about $3.8k take-home in Dec",
+      "note": "All nine G26 goals; 2027 plan agreed with Kate; November at least $6,250 gross.",
+      "children": []
+     },
+     {
+      "id": "s57",
+      "text": "Q1 2027: about $6.4k by March",
+      "note": "Lifecycle CRM live; app web beta; shop soft launch; Bali cohort at least 50% enrolled; Fremantle cohort #1 full; GST registered if the accountant confirms it's required.",
+      "children": []
+     },
+     {
+      "id": "s58",
+      "text": "Q2 2027: about $10.4k by June",
+      "note": "App public launch by 9 May; Fremantle PYTT #1 delivered; licensing pilot with 10 teachers; Complete Practice at 13/month; second-teacher plan agreed.",
+      "children": []
+     },
+     {
+      "id": "s59",
+      "text": "Q3 2027: about $15.8k by September",
+      "note": "Bali PYTT delivered (16); app at 160 paying; licensing at 25; native-app decision; US market go/no-go, only after YouTube geography data and a USPTO class 41 search.",
+      "children": []
+     },
+     {
+      "id": "s60",
+      "text": "Q4 2027: about $20.5k by December",
+      "note": "Fremantle PYTT #2 delivered; app at 270; licensing at 40; Oct–Dec average at least $20k; 2028 plan drafted.",
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": "s61",
+    "text": "Decision log D-01 to D-24",
+    "side": "L",
+    "color": "#c43b86",
+    "collapsed": true,
+    "note": "Seeded 18 Oct 2026 with the COO's recommendations. Some may already be decided: mark them Done as they close.",
+    "children": [
+     {
+      "id": "s62",
+      "text": "Jason",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s63",
+        "text": "D-01 Primary email identity",
+        "due": "2026-11-30",
+        "note": "yodanchi.com vs yodanchi.com.au vs yogabirth.com.au. Recommendation: yogabirth.com.au for everything customer-facing, yodanchi for admin and Drive only; re-verify SPF, DKIM and DMARC live first.",
+        "children": []
+       },
+       {
+        "id": "s64",
+        "text": "D-02 Platform consolidation",
+        "due": "2026-11-30",
+        "note": "SalesFunnels.io vs GoHighLevel vs Squarespace + Podia + Acuity. Recommendation: decide from the systems-engineer's written comparison; don't move courses or the nurture campaign until 153308 has 60 days of data.",
+        "children": []
+       },
+       {
+        "id": "s65",
+        "text": "D-03 Punchpass: retire or migrate",
+        "due": "2026-11-30",
+        "note": "Recommendation: migrate active passes to Acuity, then retire. Two booking systems split the data.",
+        "children": []
+       },
+       {
+        "id": "s66",
+        "text": "D-06 Introduction course: free or $33",
+        "due": "2026-10-31",
+        "note": "Recommendation: confirm free and correct the tracker's Intro line (30 × $33) so the target isn't overstated by $990/month.",
+        "children": []
+       },
+       {
+        "id": "s67",
+        "text": "D-13 First AI employee",
+        "due": "2026-10-25",
+        "note": "Recommendation: inbox and bookings (client-care-concierge). Drafts only; a human sends.",
+        "children": []
+       },
+       {
+        "id": "s68",
+        "text": "D-16 YouTube launch and Brand Account owner",
+        "due": "2026-10-31",
+        "note": "The 1 Feb 2027 Partner Programme grandfathering is likely out of reach from a late-2026 launch; don't distort the plan chasing it.",
+        "children": []
+       },
+       {
+        "id": "s69",
+        "text": "D-17 Mover plan upsells vs upgrade",
+        "due": "2026-11-15",
+        "note": "Confirm in Podia settings before building more micro-courses.",
+        "children": []
+       },
+       {
+        "id": "s70",
+        "text": "D-18 fremantlepregnancyyoga.com",
+        "due": "2026-11-30",
+        "note": "Who owns it and where it points. Recommendation: live lookup; redirect to yogabirth.com.au if owned.",
+        "children": []
+       },
+       {
+        "id": "s71",
+        "text": "D-19 GST timing, with the accountant (Dec 2026)",
+        "note": "Brief the accountant with the 2027 projection (about $36k/month gross by December), including overseas digital sales.",
+        "children": []
+       },
+       {
+        "id": "s72",
+        "text": "D-21 Shop: storefront, stock vs dropship, first five (Jan 2027)",
+        "note": "Kate advises on range. Recommendation: items used in class (bolster, mat, birth ball, blocks) plus local crystals; no health claims.",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s73",
+      "text": "Kate",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s74",
+        "text": "D-04 Partner's Guide price: $72 or $89",
+        "due": "2026-11-15",
+        "note": "Pick one before it's written into any description or dubbed.",
+        "children": []
+       },
+       {
+        "id": "s75",
+        "text": "D-07 Teaching years: \"over twenty\" or \"25+\"",
+        "due": "2026-11-15",
+        "note": "One figure, everywhere: bios, About pages, YouTube.",
+        "children": []
+       },
+       {
+        "id": "s76",
+        "text": "D-08 New Moon Women's Circle day",
+        "due": "2026-10-31",
+        "note": "Wednesday (site) vs Thursday (notes).",
+        "children": []
+       },
+       {
+        "id": "s77",
+        "text": "D-10 Fremantle PYTT venue, dates, price",
+        "due": "2026-12-31",
+        "note": "Recommendation: a surf life saving club or community hall for a Q2 2027 week; Restful Waters if live-in is wanted.",
+        "children": []
+       },
+       {
+        "id": "s78",
+        "text": "D-11 Bali PYTT 2027 dates, venue, USD price",
+        "due": "2026-12-15",
+        "note": "Recommendation: repeat August at IN MOVEMENT Studio, Ubud, if available; open enrolment before Christmas.",
+        "children": []
+       },
+       {
+        "id": "s79",
+        "text": "D-14 Date for the 2-hour knowledge recording",
+        "due": "2026-11-15",
+        "note": "Recommendation: two 1-hour sessions within the monthly budget.",
+        "children": []
+       },
+       {
+        "id": "s80",
+        "text": "D-15 A fixed monthly filming day",
+        "due": "2026-10-31",
+        "note": "Recommendation: same weekday each month, first one in November.",
+        "children": []
+       },
+       {
+        "id": "s81",
+        "text": "D-22 Graduate teacher for one local class (Q2 2027)",
+        "note": "Recommendation: recruit from the first Fremantle PYTT cohort.",
+        "children": []
+       },
+       {
+        "id": "s82",
+        "text": "D-23 Insurance for online, app and international teaching (before Mar 2027)",
+        "children": []
+       },
+       {
+        "id": "s83",
+        "text": "D-24 2027 teaching calendar Kate will carry",
+        "due": "2026-12-15",
+        "note": "Classes plus 3 PYTT cohorts plus workshops. Agree it before PYTT dates are published.",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s84",
+      "text": "Kate + Jason",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s85",
+        "text": "D-05 Bundle (~$333): build, keep or drop",
+        "due": "2026-11-15",
+        "note": "Recommendation: hold until the Complete Practice sells steadily; launch with the free course as the only call to action.",
+        "children": []
+       },
+       {
+        "id": "s86",
+        "text": "D-09 App v1: purpose, model, price, route, budget",
+        "due": "2026-12-15",
+        "note": "Recommendation: free web app with one paid membership tier; mums only in v1; Stripe checkout on the web to avoid store fees; success = week-4 retention, then paying members.",
+        "children": []
+       },
+       {
+        "id": "s87",
+        "text": "D-12 The one platform for daily posting",
+        "due": "2026-10-25",
+        "note": "Recommendation: Instagram Reels on @yogabirth.com.au, reposted to Facebook, TikTok and YouTube Shorts.",
+        "children": []
+       },
+       {
+        "id": "s88",
+        "text": "D-20 Teacher licensing go/no-go (Mar 2027)",
+        "note": "Pilot go/no-go, trademark position and licence terms. Recommendation: pilot with Bali 2026 graduates first; trademark check before using \"certified\".",
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "s89",
+    "text": "2027 decision gates",
+    "side": "L",
+    "color": "#7b4fd6",
+    "collapsed": true,
+    "note": "Don't spend past a gate without its evidence.",
+    "children": [
+     {
+      "id": "s90",
+      "text": "Paid ads beyond the test budget",
+      "owner": "Jason",
+      "note": "After 30 days of nurture data: free-course to Complete Practice conversion measured; cost per sign-up known.",
+      "children": []
+     },
+     {
+      "id": "s91",
+      "text": "App public launch (Apr 2027)",
+      "owner": "Jason + Kate",
+      "note": "Beta retention: at least 40% of beta users active in week 4 (planning threshold).",
+      "children": []
+     },
+     {
+      "id": "s92",
+      "text": "Native iOS/Android (Q3 review)",
+      "owner": "Jason",
+      "note": "Web-app retention and paying conversion; app-store fees modelled.",
+      "children": []
+     },
+     {
+      "id": "s93",
+      "text": "\"Certified\" teacher licensing (before Q2 pilot)",
+      "owner": "Jason + Kate",
+      "note": "Trademark position checked in Australia; UK name collision assessed; licence terms reviewed by a lawyer.",
+      "children": []
+     },
+     {
+      "id": "s94",
+      "text": "US market entry (Q3 review)",
+      "owner": "Jason + Kate",
+      "note": "90+ days of YouTube geography; USPTO search; USD pricing tested.",
+      "children": []
+     },
+     {
+      "id": "s95",
+      "text": "Second Fremantle PYTT cohort",
+      "owner": "Kate",
+      "note": "Cohort #1 filled with at least 10 and Kate agrees the teaching load.",
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": "s96",
+    "text": "Agent team",
+    "side": "L",
+    "color": "#a0612d",
+    "collapsed": true,
+    "note": "The COO assigns work, agents return results, Jason and Kate decide. Jason: strategy, spend, systems. Kate: voice, clinical, price, camera. Nothing reaches Kate except through the weekly approval batch.",
+    "children": [
+     {
+      "id": "s97",
+      "text": "Grow",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s98",
+        "text": "content-producer",
+        "note": "YouTube four-pillar plan, daily short-form calendar (1-1-6), filming-day run sheets, repurposing map, publishing schedule.",
+        "children": []
+       },
+       {
+        "id": "s99",
+        "text": "kate-voice-copywriter",
+        "note": "Every word a customer reads, and the Kate knowledge base.",
+        "children": []
+       },
+       {
+        "id": "s100",
+        "text": "growth-marketer",
+        "note": "Funnel and lifecycle, nurture campaign, UTMs, SEO and AI search, paid-ad tests, market research.",
+        "children": []
+       },
+       {
+        "id": "s101",
+        "text": "partnerships-outreach-lead",
+        "note": "Referral partners, podcast guesting, PYTT outreach lists, venue sourcing. Tier 2, active from Nov 2026.",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s102",
+      "text": "Build",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s103",
+        "text": "product-architect",
+        "note": "Online catalogue and offer ladder, course specs, pricing proposals, catalogue drift.",
+        "children": []
+       },
+       {
+        "id": "s104",
+        "text": "app-product-lead",
+        "note": "App requirements, v1 scope, build route, beta and launch plans, retention. Tier 2, active from Dec 2026.",
+        "children": []
+       },
+       {
+        "id": "s105",
+        "text": "teacher-training-lead",
+        "note": "Bali and Fremantle PYTT cohorts, licensing programme, graduate teacher pipeline.",
+        "children": []
+       },
+       {
+        "id": "s106",
+        "text": "shop-commerce-manager",
+        "note": "Range, suppliers, landed cost and margin, shop launch. Tier 3, active from Feb 2027.",
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "s107",
+      "text": "Run",
+      "collapsed": true,
+      "children": [
+       {
+        "id": "s108",
+        "text": "client-care-concierge",
+        "note": "Inbox triage and reply drafts, FAQ bank, testimonials and reviews with consent, ladder-moment follow-ups.",
+        "children": []
+       },
+       {
+        "id": "s109",
+        "text": "systems-engineer",
+        "note": "Squarespace, Podia, Acuity, Punchpass, Stripe, Workspace, GA4 and Pixel, DNS verified live, automations.",
+        "children": []
+       },
+       {
+        "id": "s110",
+        "text": "finance-analyst",
+        "note": "Revenue trackers, month close, unit economics, budgets, GST and cash-flow flags.",
+        "children": []
+       },
+       {
+        "id": "s111",
+        "text": "compliance-safety-reviewer",
+        "note": "The gate before anything reaches Kate: medical boundary, pose cues, prices, Spam Act, privacy, testimonial consent, product claims.",
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
+</script>
+<script id="app">
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+document.body.appendChild($('#shell').content.cloneNode(true));
+const PAL=['#e2553f','#2463d6','#1f9d57','#d99a00','#c43b86','#12898f','#7b4fd6','#a0612d'];
+const ST={todo:['Not started','#8a939c'],doing:['In progress','#2f7de1'],risk:['At risk','#d92d20'],done:['Done','#1f9d57']};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const NOTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>';
+const GAP1=72,GAP=44,VG=14;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vp=$('#vp'),world=$('#world'),edges=$('#edges'),srch=$('#q'),ti=$('#title');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const blank=()=>({v:1,id:'map-'+uid(),title:'Untitled map',layout:'balanced',savedAt:0,root:{id:uid(),text:'Central idea',children:[]}});
+let map=null;try{map=JSON.parse($('#map-data').textContent)}catch(e){}
+if(!map||!map.root)map=blank();
+const KEY='mindmap:'+map.id;
+let sel=map.root.id,view={x:innerWidth/2,y:innerHeight/2,k:1},editing=null,editOld='',fresh=null,drag=null,pan=null,pinch=null;
+let panelOpen=innerWidth>=1000,filter=null,hits=[],hitI=-1,undo=[],redo=[],fieldSnap=null;
+let idx=new Map(),last={},cur={},hsub={},anim=0,booted=false,lastTap={id:'',t:0};
+let mode='pending',art=null,dl=null,readOnly=false,dirty=false,saving=false,failed=false,saveT=0,canLS=true,toastT=0;
+const els=new Map(),ptrs=new Map();
+
+/* ---------- model ---------- */
+function reindex(){
+  idx=new Map();const R=map.root;R.children=R.children||[];
+  idx.set(R.id,{n:R,p:null,depth:0,color:'',dir:1});
+  const walk=(n,p,d,color,dir)=>{n.children=n.children||[];idx.set(n.id,{n,p,depth:d,color,dir});n.children.forEach(c=>walk(c,n,d+1,color,dir))};
+  R.children.forEach((c,i)=>{if(c.side!=='L'&&c.side!=='R')c.side=i%2?'L':'R';walk(c,R,1,c.color||PAL[i%PAL.length],map.layout==='right'||c.side==='R'?1:-1)});
+}
+const find=id=>idx.has(id)?idx.get(id).n:null;
+const kidsOf=n=>n===map.root||!n.collapsed?n.children:[];
+const count=n=>n.children.reduce((a,c)=>a+1+count(c),0);
+function ymd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?[+m[1],+m[2],+m[3]]:null}
+function fmtDue(s){const d=ymd(s);if(!d)return s;return d[2]+' '+MON[d[1]-1]+(d[0]!==new Date().getFullYear()?' '+d[0]:'')}
+function late(n){const d=ymd(n.due);if(!d||n.status==='done')return false;const t=new Date();return d[0]*1e4+d[1]*100+d[2]<t.getFullYear()*1e4+(t.getMonth()+1)*100+t.getDate()}
+function pickSide(){if(map.layout==='right')return 'R';let r=0,l=0;for(const c of map.root.children){const h=hsub[c.id]||40;if(c.side==='L')l+=h;else r+=h}return r<=l?'R':'L'}
+
+/* ---------- drawing ---------- */
+function drawNode(n){
+  let el=els.get(n.id);
+  if(!el){el=document.createElement('div');el.dataset.id=n.id;el.innerHTML='<div class="ln"><span class="tx"></span><span class="ni" title="Has notes">'+NOTE+'</span></div><div class="meta"></div><button class="tog" type="button" tabindex="-1"></button>';world.appendChild(el);els.set(n.id,el)}
+  const I=idx.get(n.id),h=hits.includes(n.id);
+  el.className='node d'+Math.min(I.depth,2)+(I.dir<0&&I.depth?' L':'')+(I.depth&&n.children.length?'':' leaf')+(I.depth&&n.collapsed&&n.children.length?' col':'')+(n.id===sel?' sel':'')+(n.id===editing?' editing':'')+(h?' hit':'')+(h&&hits[hitI]===n.id?' cur':'')+(filter&&I.depth&&n.status!==filter?' dim':'');
+  el.style.setProperty('--c',I.depth?I.color:'var(--ink)');
+  if(n.id!==editing)el.firstChild.firstChild.textContent=n.text;
+  el.firstChild.lastChild.hidden=!n.note;
+  const m=[];
+  if(ST[n.status])m.push('<span class="chip st" style="--s:'+ST[n.status][1]+'">'+ST[n.status][0]+'</span>');
+  if(n.due)m.push('<span class="chip'+(late(n)?' late':'')+'">'+esc(fmtDue(n.due))+'</span>');
+  if(n.owner)m.push('<span class="chip own">'+esc(n.owner)+'</span>');
+  const meta=el.children[1];meta.innerHTML=m.join('');meta.hidden=!m.length;
+  const tg=el.children[2];tg.textContent=n.collapsed?String(count(n)):'−';tg.setAttribute('aria-label',(n.collapsed?'Expand ':'Collapse ')+n.text);
+}
+function layout(){
+  const S={},P={};hsub={};
+  for(const[id,el]of els)S[id]={w:el.offsetWidth,h:el.offsetHeight};
+  const sub=n=>{const k=kidsOf(n),s=S[n.id];if(!k.length)return hsub[n.id]=s.h;const t=k.reduce((a,c)=>a+sub(c),0)+VG*(k.length-1);return hsub[n.id]=Math.max(s.h,t)};
+  const place=(n,x,cy,dir)=>{const s=S[n.id];P[n.id]={x:dir>0?x:x-s.w,y:cy-s.h/2,w:s.w,h:s.h};const k=kidsOf(n);if(!k.length)return;
+    let y=cy-(k.reduce((a,c)=>a+hsub[c.id],0)+VG*(k.length-1))/2;const nx=dir>0?x+s.w+GAP:x-s.w-GAP;
+    for(const c of k){place(c,nx,y+hsub[c.id]/2,dir);y+=hsub[c.id]+VG}};
+  const R=map.root,rs=S[R.id];P[R.id]={x:-rs.w/2,y:-rs.h/2,w:rs.w,h:rs.h};
+  for(const d of[1,-1]){const k=R.children.filter(c=>idx.get(c.id).dir===d);k.forEach(sub);
+    let y=-(k.reduce((a,c)=>a+hsub[c.id],0)+VG*2*(k.length-1))/2;
+    for(const c of k){place(c,d>0?rs.w/2+GAP1:-rs.w/2-GAP1,y+hsub[c.id]/2,d);y+=hsub[c.id]+VG*2}}
+  return P;
+}
+function relayout(instant){
+  const P=layout(),from={};
+  for(const id in P){if(cur[id]){from[id]=cur[id];continue}const I=idx.get(id),pc=I&&I.p&&cur[I.p.id];from[id]=pc?{x:pc.x+(pc.w-P[id].w)/2,y:pc.y+(pc.h-P[id].h)/2}:P[id]}
+  last=P;cancelAnimationFrame(anim);
+  if(instant||reduce||!booted){cur=P;frame();return}
+  const t0=performance.now();
+  const step=now=>{const t=Math.min(1,(now-t0)/260),e=1-(1-t)**3,c={};
+    for(const id in P){const a=from[id],b=P[id];c[id]={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:b.w,h:b.h}}
+    cur=c;frame();if(t<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+function frame(){
+  for(const[id,el]of els){const p=cur[id];if(p&&!(drag&&drag.on&&drag.id===id))el.style.transform='translate('+p.x+'px,'+p.y+'px)'}
+  let s='';const f=v=>v.toFixed(1);
+  for(const[id,I]of idx){if(!I.p)continue;const a=cur[I.p.id],b=cur[id];if(!a||!b)continue;
+    const d=I.dir,sx=d>0?a.x+a.w:a.x,sy=a.y+a.h/2,ex=d>0?b.x:b.x+b.w,ey=b.y+b.h/2,mx=(sx+ex)/2;
+    s+='<path d="M'+f(sx)+' '+f(sy)+'C'+f(mx)+' '+f(sy)+' '+f(mx)+' '+f(ey)+' '+f(ex)+' '+f(ey)+'" stroke="'+esc(I.color)+'" stroke-width="'+(I.depth===1?3.5:I.depth===2?2.4:1.6)+'"'+(filter&&I.n.status!==filter?' opacity=".25"':'')+'/>'}
+  edges.innerHTML=s;
+}
+function render(instant){
+  reindex();if(!idx.has(sel))sel=map.root.id;
+  const seen=new Set(),vis=n=>{seen.add(n.id);drawNode(n);kidsOf(n).forEach(vis)};vis(map.root);
+  for(const[id,el]of els)if(!seen.has(id)){el.remove();els.delete(id)}
+  relayout(instant);ui();
+}
+function ui(){
+  if(document.activeElement!==ti)ti.value=map.title||'';
+  $('#b-undo').disabled=!undo.length;$('#b-redo').disabled=!redo.length;
+  $('#m-layout').textContent=map.layout==='right'?'Grow to both sides':'Grow to the right only';
+  const c={todo:0,doing:0,risk:0,done:0};for(const[,I]of idx)if(I.n.status in c)c[I.n.status]++;
+  for(const b of $$('#legend button')){b.querySelector('b').textContent=c[b.dataset.f];b.setAttribute('aria-pressed',filter===b.dataset.f)}
+  insp();stateLine();
+}
+function stateLine(){
+  const t=readOnly?'View only, changes are not saved':saving?'Saving…':failed?'Not saved yet, retrying':dirty?'Unsaved changes':mode==='artifact'?'All changes saved':mode==='local'?(canLS?'Saved in this browser':'Not saved: download to keep'):'Connecting…';
+  const s=$('#save');s.textContent=t;s.className='save'+(dirty||failed||readOnly?' warn':'');
+  $('#count').textContent=idx.size+' topics';
+}
+function insp(){
+  document.body.classList.toggle('panel',panelOpen);$('#b-panel').setAttribute('aria-pressed',panelOpen);
+  const I=idx.get(sel);if(!panelOpen||!I)return;const n=I.n,a=document.activeElement;
+  const set=(id,v)=>{const f=$('#'+id);if(f!==a)f.value=v||''};
+  set('f-text',n.text);set('f-owner',n.owner);set('f-due',ymd(n.due)?n.due:'');set('f-note',n.note);
+  for(const b of $$('#f-st button'))b.setAttribute('aria-pressed',(b.dataset.s||'')===(n.status||''));
+  $('#f-colw').hidden=I.depth!==1;
+  if(I.depth===1)$('#f-col').innerHTML=PAL.map((c,i)=>'<button type="button" data-c="'+c+'" style="--c:'+c+'" aria-label="Colour '+(i+1)+'" aria-pressed="'+(I.color===c)+'"></button>').join('');
+  const k=count(n);
+  $('#f-info').textContent=(I.depth?'Level '+I.depth:'Centre topic')+', '+(k?k+' sub-topic'+(k>1?'s':''):'no sub-topics')+(late(n)?'. The due date has passed.':'.');
+  $('#f-del').disabled=!I.depth;
+}
+
+/* ---------- view ---------- */
+function setView(){
+  world.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.k+')';
+  vp.style.backgroundSize=24*view.k+'px '+24*view.k+'px';vp.style.backgroundPosition=view.x+'px '+view.y+'px';
+  $('#z-pct').textContent=Math.round(view.k*100)+'%';
+}
+function zoomAt(k,cx,cy){k=Math.max(.15,Math.min(3,k));const wx=(cx-view.x)/view.k,wy=(cy-view.y)/view.k;view.k=k;view.x=cx-wx*k;view.y=cy-wy*k;setView()}
+const zoomC=f=>zoomAt(view.k*f,innerWidth/2,innerHeight/2);
+const sideW=()=>panelOpen&&innerWidth>760?354:0,botH=()=>innerWidth<=900?136:84;
+function fit(smart){
+  const pad=28,top=88,aw=innerWidth-sideW()-pad*2,ah=innerHeight-top-botH();
+  const box=ids=>{let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const id of ids){const p=last[id];x1=Math.min(x1,p.x);y1=Math.min(y1,p.y);x2=Math.max(x2,p.x+p.w);y2=Math.max(y2,p.y+p.h)}
+    return{cx:(x1+x2)/2,cy:(y1+y2)/2,k:Math.max(.15,Math.min(1.1,aw/(x2-x1),ah/(y2-y1)))}};
+  const all=Object.keys(last);if(!all.length)return;let b=box(all);
+  if(smart===true&&b.k<.5){b=box(all.filter(id=>idx.get(id)&&idx.get(id).depth<=1));b.k=Math.max(b.k,Math.min(.5,b.k*1.6))}
+  view={k:b.k,x:pad+aw/2-b.cx*b.k,y:top+ah/2-b.cy*b.k};setView();
+}
+function reveal(id){
+  const p=last[id];if(!p)return;const k=view.k,W=innerWidth-sideW(),H=innerHeight,m=40;
+  const L=p.x*k+view.x,T=p.y*k+view.y,R=L+p.w*k,B=T+p.h*k;let dx=0,dy=0;
+  if(L<m)dx=m-L;else if(R>W-m)dx=W-m-R;if(T<90)dy=90-T;else if(B>H-botH())dy=H-botH()-B;
+  if(dx||dy){view.x+=dx;view.y+=dy;setView()}
+}
+
+/* ---------- changes, history, saving ---------- */
+function act(fn){if(readOnly){toast('View only: changes are not saved');return false}undo.push(JSON.stringify(map));if(undo.length>60)undo.shift();redo=[];fn();changed();return true}
+function changed(){map.savedAt=Date.now();dirty=true;failed=false;render();draft();clearTimeout(saveT);saveT=setTimeout(save,2500)}
+function hist(from,to){if(!from.length||readOnly)return;if(editing)commitEdit();to.push(JSON.stringify(map));map=JSON.parse(from.pop());changed()}
+function draft(){try{localStorage.setItem(KEY,JSON.stringify({savedAt:map.savedAt,map}));canLS=true}catch(e){canLS=false}}
+function docHTML(){
+  const data=JSON.stringify(map,null,1).replace(/</g,'\\u003c'),S='script>';
+  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+esc(document.title)+'</title>\n'
+   +'<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+   +'<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n'
+   +'<style id="css">'+$('#css').textContent+'</style>\n</head>\n<body>\n<template id="shell">'+$('#shell').innerHTML+'</template>\n'
+   +'<script type="application/json" id="map-data">\n'+data+'\n</'+S+'\n<script id="app">'+$('#app').textContent+'</'+S+'\n</body>\n</html>\n';
+}
+async function save(){
+  clearTimeout(saveT);if(!dirty||readOnly)return;
+  const a=document.activeElement,typing=a&&a.matches&&a.matches('#insp input,#insp textarea,#title');
+  if(editing||typing||(drag&&drag.on)||ptrs.size||mode==='pending'){saveT=setTimeout(save,1500);return}
+  if(mode!=='artifact'){dirty=false;stateLine();return}
+  saving=true;stateLine();
+  try{await art.publish(docHTML());dirty=false;failed=false}
+  catch(e){const c=String(e&&(e.code||e.message)||e);
+    if(/not_granted|not_writer/.test(c)){readOnly=true;dirty=false}
+    else if(!/conflict/.test(c)){failed=true;saveT=setTimeout(save,10000)}}
+  saving=false;stateLine();
+}
+async function connect(){
+  const c=window.claude;
+  if(c&&typeof c.use==='function'){const u=n=>{try{return Promise.resolve(c.use(n)).catch(()=>null)}catch(e){return Promise.resolve(null)}};[art,dl]=await Promise.all([u('artifact'),u('downloads')])}
+  mode=art?'artifact':'local';checkDraft();stateLine();if(dirty){clearTimeout(saveT);saveT=setTimeout(save,800)}
+}
+function checkDraft(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){canLS=false}
+  if(!d||!d.map||!d.map.root)return;
+  if((d.savedAt||0)<=(map.savedAt||0)){if(!dirty)try{localStorage.removeItem(KEY)}catch(e){}return}
+  if(mode==='local'){map=d.map;sel=map.root.id;render(true);fit();return}
+  $('#banner-t').textContent='This browser has edits from '+new Date(d.savedAt).toLocaleString()+' that never reached the page.';$('#banner').hidden=false;
+  $('#b-restore').onclick=()=>{$('#banner').hidden=true;act(()=>{map.title=d.map.title;map.layout=d.map.layout;map.root=d.map.root});fit()};
+  $('#b-discard').onclick=()=>{$('#banner').hidden=true;try{localStorage.removeItem(KEY)}catch(e){}};
+}
+
+/* ---------- editing ---------- */
+const newNode=()=>({id:uid(),text:'New topic',children:[]});
+function select(id){if(!idx.has(id))return;sel=id;for(const[i,el]of els)el.classList.toggle('sel',i===id);ui()}
+function addChild(){const P=find(sel);if(!P)return;const n=newNode();if(!act(()=>{if(P===map.root)n.side=pickSide();P.children.push(n);delete P.collapsed;sel=n.id}))return;fresh=n.id;reveal(n.id);startEdit(n.id)}
+function addSibling(){const I=idx.get(sel);if(!I||!I.p)return addChild();const n=newNode();if(!act(()=>{const c=I.p.children;c.splice(c.indexOf(I.n)+1,0,n);if(I.p===map.root)n.side=I.n.side;sel=n.id}))return;fresh=n.id;reveal(n.id);startEdit(n.id)}
+function del(){const I=idx.get(sel);if(!I||!I.p)return;act(()=>{const c=I.p.children,i=c.indexOf(I.n);c.splice(i,1);sel=(c[i]||c[i-1]||I.p).id})}
+function toggle(id){const I=idx.get(id);if(!I||!I.depth||!I.n.children.length)return;
+  if(I.n.collapsed)delete I.n.collapsed;else{I.n.collapsed=true;let s=idx.get(sel);while(s&&s.p){if(s.p===I.n){sel=id;break}s=idx.get(s.p.id)}}
+  changed()}
+function startEdit(id){
+  if(readOnly||!id||editing===id)return;if(editing)commitEdit();const el=els.get(id),n=find(id);if(!el||!n)return;
+  select(id);editing=id;editOld=n.text;el.classList.add('editing');const tx=el.firstChild.firstChild;
+  tx.setAttribute('contenteditable','plaintext-only');if(tx.contentEditable!=='plaintext-only')tx.setAttribute('contenteditable','true');
+  tx.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(tx);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  tx.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();commitEdit(true)}else if(ev.key==='Escape'){ev.preventDefault();cancelEdit()}else if(ev.key==='Tab'){ev.preventDefault();commitEdit(true);addChild()}};
+  tx.oninput=()=>requestAnimationFrame(()=>relayout(true));
+  tx.onblur=()=>{if(editing===id)commitEdit()};
+  tx.onpaste=ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'))};
+  reveal(id);
+}
+function endEditDom(){const el=els.get(editing);editing=null;if(!el)return null;const tx=el.firstChild.firstChild;tx.onkeydown=tx.oninput=tx.onblur=tx.onpaste=null;tx.removeAttribute('contenteditable');el.classList.remove('editing');return tx}
+function commitEdit(refocus){
+  if(!editing)return;const id=editing,n=find(id),tx=endEditDom();
+  let v=tx?tx.innerText.replace(/ /g,' ').replace(/\n{3,}/g,'\n\n').trim():'';
+  if(n){if(!v)v=editOld||'Untitled';if(v===n.text)render();else if(fresh===id){n.text=v;changed()}else act(()=>{n.text=v})}
+  fresh=null;if(refocus)vp.focus({preventScroll:true});
+}
+function cancelEdit(){const tx=endEditDom();if(tx)tx.textContent=editOld;fresh=null;render();vp.focus({preventScroll:true})}
+function moveNode(id,t){
+  const I=idx.get(id),T=find(t.id),TI=idx.get(t.id),n=I.n,ch=I.p.children;ch.splice(ch.indexOf(n),1);
+  if(t.zone==='child'){if(T===map.root)n.side=pickSide();T.children.push(n);delete T.collapsed}
+  else{const c=TI.p.children;c.splice(c.indexOf(T)+(t.zone==='after'?1:0),0,n);if(TI.p===map.root)n.side=T.side}
+}
+function nav(k){
+  const I=idx.get(sel);if(!I)return;const n=I.n;let to=null;
+  if(k==='ArrowUp'||k==='ArrowDown'){const d=k==='ArrowUp'?-1:1;
+    if(I.p){const sib=kidsOf(I.p).filter(c=>idx.get(c.id).dir===I.dir);to=sib[sib.indexOf(n)+d]||null}
+    if(!to){const a=last[sel];let bs=1e9;for(const id in last){if(id===sel)continue;const b=last[id],vy=(b.y+b.h/2)-(a.y+a.h/2);if(vy*d<=2)continue;const sc=Math.abs(vy)+2*Math.abs((b.x+b.w/2)-(a.x+a.w/2));if(sc<bs){bs=sc;to=find(id)}}}}
+  else if(!I.depth)to=n.children.find(c=>idx.get(c.id).dir===(k==='ArrowRight'?1:-1))||null;
+  else if((k==='ArrowRight')===(I.dir>0)){if(n.children.length){if(n.collapsed){delete n.collapsed;changed()}to=n.children[0]}}
+  else to=I.p;
+  if(to){select(to.id);reveal(to.id)}
+}
+
+/* ---------- pointer: select, drag to move, pan, pinch ---------- */
+function beginDrag(){
+  drag.on=true;drag.base=cur[drag.id];drag.desc=new Set();const add=n=>{drag.desc.add(n.id);n.children.forEach(add)};add(find(drag.id));
+  drag.el.classList.add('lift');for(const id of drag.desc){const el=els.get(id);if(el&&id!==drag.id)el.classList.add('ghost')}
+}
+function clearDrop(){for(const el of $$('.drop-child,.drop-before,.drop-after',world))el.classList.remove('drop-child','drop-before','drop-after')}
+function moveDrag(e){
+  drag.el.style.transform='translate('+(drag.base.x+(e.clientX-drag.sx)/view.k)+'px,'+(drag.base.y+(e.clientY-drag.sy)/view.k)+'px)';
+  const h=document.elementFromPoint(e.clientX,e.clientY),t=h&&h.closest&&h.closest('.node');clearDrop();drag.tgt=null;
+  if(t&&!drag.desc.has(t.dataset.id)){const r=t.getBoundingClientRect(),f=(e.clientY-r.top)/r.height,tid=t.dataset.id;
+    const zone=tid===map.root.id?'child':f<.28?'before':f>.72?'after':'child';t.classList.add('drop-'+zone);drag.tgt={id:tid,zone}}
+}
+function endDrag(cancel){
+  const d=drag;drag=null;clearDrop();d.el.classList.remove('lift');for(const el of $$('.ghost',world))el.classList.remove('ghost');
+  if(!cancel&&d.tgt){act(()=>moveNode(d.id,d.tgt));return}
+  const I=idx.get(d.id);
+  if(!cancel&&I.depth===1&&map.layout!=='right'){const s=(d.lx-view.x)/view.k<0?'L':'R';if(s!==I.n.side){act(()=>{I.n.side=s});return}}
+  relayout();
+}
+vp.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.editing'))return;
+  if(editing)commitEdit();
+  vp.focus({preventScroll:true});closeMenu();
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{vp.setPointerCapture(e.pointerId)}catch(_){}
+  if(ptrs.size===2){if(drag&&drag.on)endDrag(true);drag=null;pan=null;const[a,b]=[...ptrs.values()];
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:view.k,wx:((a.x+b.x)/2-view.x)/view.k,wy:((a.y+b.y)/2-view.y)/view.k};return}
+  if(ptrs.size>2)return;
+  const nd=e.target.closest('.node');
+  if(nd&&e.target.closest('.tog')){toggle(nd.dataset.id);return}
+  if(nd&&e.button===0){const id=nd.dataset.id,t=Date.now();select(id);
+    if(lastTap.id===id&&t-lastTap.t<420){lastTap={id:'',t:0};setTimeout(()=>startEdit(id),0);return}
+    lastTap={id,t};drag={id,el:nd,sx:e.clientX,sy:e.clientY,lx:e.clientX,on:false};return}
+  if(e.button===0||e.button===1){pan={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};vp.classList.add('panning')}
+});
+vp.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+  if(pinch){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],k=Math.max(.15,Math.min(3,pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));
+    view.k=k;view.x=(a.x+b.x)/2-pinch.wx*k;view.y=(a.y+b.y)/2-pinch.wy*k;setView();return}
+  if(drag){if(!drag.on){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;lastTap={id:'',t:0};
+      if(drag.id===map.root.id||readOnly){pan={sx:drag.sx,sy:drag.sy,vx:view.x,vy:view.y};drag=null;vp.classList.add('panning')}else beginDrag()}
+    if(drag){drag.lx=e.clientX;moveDrag(e);return}}
+  if(pan){view.x=pan.vx+e.clientX-pan.sx;view.y=pan.vy+e.clientY-pan.sy;setView()}
+});
+const up=e=>{if(!ptrs.delete(e.pointerId))return;if(pinch){if(ptrs.size<2)pinch=null;return}
+  if(drag){if(drag.on)endDrag(e.type==='pointercancel');drag=null}pan=null;vp.classList.remove('panning')};
+vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+vp.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaMode===1?16:1;
+  if(e.ctrlKey||e.metaKey){const d=Math.max(-30,Math.min(30,e.deltaY*f));zoomAt(view.k*Math.exp(-d*.01),e.clientX,e.clientY)}
+  else{view.x-=e.deltaX*f;view.y-=e.deltaY*f;setView()}},{passive:false});
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',e=>{
+  if(editing||$('dialog[open]'))return;
+  const a=document.activeElement,free=!a||a===document.body||a===vp,mod=e.ctrlKey||e.metaKey,k=e.key;
+  if(mod&&!e.altKey){const l=k.toLowerCase();
+    if(l==='f'){e.preventDefault();srch.focus();srch.select();return}
+    if(!free)return;
+    if(l==='z'){e.preventDefault();if(e.shiftKey)hist(redo,undo);else hist(undo,redo)}
+    else if(l==='y'){e.preventDefault();hist(redo,undo)}
+    else if(k==='0'){e.preventDefault();fit()}
+    return}
+  if(!free||e.altKey)return;
+  const go={Tab:addChild,Enter:addSibling,' ':()=>startEdit(sel),F2:()=>startEdit(sel),Delete:del,Backspace:del,c:()=>toggle(sel),C:()=>toggle(sel),f:fit,F:fit,
+    '+':()=>zoomC(1.2),'=':()=>zoomC(1.2),'-':()=>zoomC(1/1.2),'/':()=>srch.focus(),'?':()=>$('#help').showModal(),
+    Escape:()=>{closeMenu();if(filter){filter=null;render()}},ArrowUp:()=>nav(k),ArrowDown:()=>nav(k),ArrowLeft:()=>nav(k),ArrowRight:()=>nav(k)}[k];
+  if(go){e.preventDefault();go()}
+});
+
+/* ---------- search ---------- */
+function runSearch(){
+  const q=srch.value.trim().toLowerCase();hits=[];hitI=-1;
+  if(q)for(const[id,I]of idx)if((I.n.text+' '+(I.n.owner||'')+' '+(I.n.note||'')).toLowerCase().includes(q))hits.push(id);
+  $('#qn').textContent=q?(hits.length?String(hits.length):'none'):'';render();
+}
+function nextHit(d){
+  if(!hits.length)return;hitI=(hitI+d+hits.length)%hits.length;const id=hits[hitI];let I=idx.get(id),opened=false;
+  while(I&&I.p){if(I.p.collapsed){delete I.p.collapsed;opened=true}I=idx.get(I.p.id)}
+  sel=id;if(opened)changed();else render();reveal(id);$('#qn').textContent=(hitI+1)+' of '+hits.length;
+}
+srch.addEventListener('input',runSearch);
+srch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextHit(e.shiftKey?-1:1)}else if(e.key==='Escape'){srch.value='';runSearch();vp.focus({preventScroll:true})}});
+
+/* ---------- panel fields ---------- */
+function bind(f,apply){f.addEventListener('focus',()=>{fieldSnap=JSON.stringify(map)});
+  f.addEventListener('input',()=>{if(readOnly)return;if(fieldSnap){undo.push(fieldSnap);redo=[];fieldSnap=null}apply(f.value);changed()});
+  f.addEventListener('blur',()=>{fieldSnap=null;if(dirty){clearTimeout(saveT);saveT=setTimeout(save,1200)}})}
+const setK=(key,v)=>{const n=find(sel);if(!n)return;if(v)n[key]=v;else delete n[key]};
+bind($('#f-text'),v=>{const n=find(sel);if(n)n.text=v.trim()||'Untitled'});
+bind($('#f-owner'),v=>setK('owner',v.trim()));
+bind($('#f-due'),v=>setK('due',v));
+bind($('#f-note'),v=>setK('note',v.replace(/\s+$/,'')));
+bind(ti,v=>{map.title=v.trim()||'Untitled map'});
+ti.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();vp.focus({preventScroll:true})}});
+$('#f-st').addEventListener('click',e=>{const b=e.target.closest('button');const n=find(sel);if(b&&n)act(()=>{if(b.dataset.s)n.status=b.dataset.s;else delete n.status})});
+$('#f-col').addEventListener('click',e=>{const b=e.target.closest('button');const n=find(sel);if(b&&n)act(()=>{n.color=b.dataset.c})});
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=filter===b.dataset.f?null:b.dataset.f;render()});
+
+/* ---------- menu, export, import ---------- */
+function closeMenu(){$('#menu').hidden=true;$('#b-menu').setAttribute('aria-expanded','false')}
+function toggleMenu(){const m=$('#menu');m.hidden=!m.hidden;$('#b-menu').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)m.querySelector('button').focus()}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2400)}
+function showCopy(t){$('#copy-t').value=t;$('#copy').showModal();$('#copy-t').select()}
+function copy(t,msg){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>showCopy(t))}
+function ask(t){return new Promise(r=>{const d=$('#ask');$('#ask-t').textContent=t;d.showModal();$('#ask-ok').onclick=()=>{d.close();r(true)};$('#ask-no').onclick=()=>{d.close();r(false)};d.oncancel=()=>r(false)})}
+function outline(){const L=[];const w=(n,d)=>{const x=[ST[n.status]?ST[n.status][0]:'',n.owner,n.due?'due '+fmtDue(n.due):''].filter(Boolean).join(', ');
+  L.push('  '.repeat(d)+'- '+n.text.replace(/\s*\n\s*/g,' ')+(x?' ('+x+')':''));if(n.note)L.push('  '.repeat(d+1)+'> '+n.note.replace(/\s*\n\s*/g,' '));n.children.forEach(c=>w(c,d+1))};
+  w(map.root,0);return '# '+map.title+'\n\n'+L.join('\n')+'\n'}
+function clean(n){const o={id:uid(),text:String(n.text||'Untitled').slice(0,2000),children:Array.isArray(n.children)?n.children.map(clean):[]};
+  if(typeof n.owner==='string'&&n.owner)o.owner=n.owner.slice(0,200);if(typeof n.note==='string'&&n.note)o.note=n.note.slice(0,20000);
+  if(ymd(n.due))o.due=n.due;if(n.status in ST)o.status=n.status;if(n.side==='L'||n.side==='R')o.side=n.side;
+  if(/^#[0-9a-f]{6}$/i.test(n.color||''))o.color=n.color;if(n.collapsed)o.collapsed=true;return o}
+const M={
+  expand(){act(()=>{for(const[,I]of idx)delete I.n.collapsed});setTimeout(fit,300)},
+  collapse(){act(()=>{for(const c of map.root.children)if(c.children.length)c.collapsed=true});setTimeout(fit,300)},
+  layout(){act(()=>{map.layout=map.layout==='right'?'balanced':'right'});setTimeout(fit,300)},
+  outline(){copy(outline(),'Outline copied')},
+  copyjson(){copy(JSON.stringify(map,null,2),'Map data copied')},
+  async exp(){const data=JSON.stringify(map,null,2),name=((map.title||'mind map').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'mind-map')+'.json';
+    if(dl){try{await dl.save({filename:name,data});toast('Downloaded '+name)}catch(e){if(!e||e.code!=='declined')showCopy(data)}return}
+    if(mode==='local'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
+    showCopy(data)},
+  imp(){$('#file').click()},
+  async blank(){if(!await ask('Replace this map with a blank one? You can undo this.'))return;const b=blank();act(()=>{map.title=b.title;map.root=b.root;sel=b.root.id});setTimeout(fit,50)}
+};
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;closeMenu();M[b.dataset.m]()});
+$('#menu').addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('#b-menu').focus()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#b-menu'))closeMenu()},true);
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text()),r=d&&d.root?d.root:d;if(!r||typeof r.text!=='string')throw 0;const root=clean(r);
+    if(act(()=>{map.root=root;map.title=String(d.title||f.name.replace(/\.json$/i,'')).slice(0,200);if(d.layout==='right'||d.layout==='balanced')map.layout=d.layout;sel=root.id})){setTimeout(fit,50);toast('Imported '+f.name)}}
+  catch(_){toast('That file is not a map this tool can read')}});
+const B={'b-child':addChild,'b-sib':addSibling,'b-edit':()=>startEdit(sel),'b-tog':()=>toggle(sel),'b-del':del,'b-undo':()=>hist(undo,redo),'b-redo':()=>hist(redo,undo),
+  'b-panel':()=>{panelOpen=!panelOpen;ui()},'x-insp':()=>{panelOpen=false;ui()},'f-child':addChild,'f-del':del,
+  'z-in':()=>zoomC(1.2),'z-out':()=>zoomC(1/1.2),'z-pct':()=>zoomC(1/view.k),'z-fit':fit,'b-help':()=>$('#help').showModal(),'b-menu':toggleMenu,
+  'help-x':()=>$('#help').close(),'copy-x':()=>$('#copy').close()};
+document.addEventListener('click',e=>{const b=e.target.closest('button[id]');if(!b||!B[b.id])return;B[b.id]();if(e.detail&&b.closest('#foot'))b.blur()});
+
+/* ---------- start ---------- */
+function start(h){
+  h=h||{};if(h.sel)sel=h.sel;if(typeof h.panel==='boolean')panelOpen=h.panel;
+  if(Array.isArray(h.undo))undo=h.undo;if(Array.isArray(h.redo))redo=h.redo;
+  render(true);booted=true;const kept=!!(h.view&&h.view.k);
+  if(kept){view=h.view;setView()}else fit(true);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render(true);if(!kept)fit(true)});
+  connect();
+}
+const hot=window.claude&&window.claude.hot;
+try{if(hot&&hot.snapshot)hot.snapshot(()=>({view,sel,panel:panelOpen,undo:undo.slice(-20),redo:redo.slice(-20)}))}catch(e){}
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
